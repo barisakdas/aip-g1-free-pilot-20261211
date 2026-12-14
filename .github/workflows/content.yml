@@ -1,0 +1,19 @@
+name: Pilot publisher qualification
+on:
+  push:
+    branches: ['pilot/publisher-content']
+permissions: {}
+jobs:
+  content:
+    name: AIP G1 pilot / trusted verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate synthetic delivery bytes at the pushed SHA (content only)
+        run: |
+          set -eu
+          git init -q
+          git fetch --quiet --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git show "$GITHUB_SHA:demo/delivery.txt" > actual.txt
+          printf 'AIP pilot ready\n' | cmp - actual.txt
